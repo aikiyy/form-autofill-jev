@@ -69,6 +69,15 @@ describe("formatKana", () => {
     expect(formatKana("ヤマダ", field({ placeholder: "やまだ" }))).toBe("やまだ");
   });
 
+  it("ラベルがひらがな（「せい」「めい」）や、入力例が「ひらがなを入力」ならひらがな", () => {
+    expect(formatKana("ヤマダ", field({ label: "せい*" }))).toBe("やまだ");
+    expect(formatKana("ヤマダ", field({ label: "セイ", placeholder: "ひらがなを入力" }))).toBe("やまだ");
+  });
+
+  it("入力例が使える文字の一覧（漢字、ひらがな、カタカナ…）なら手がかりにしない", () => {
+    expect(formatKana("ヤマダ", field({ label: "セイ", placeholder: "漢字、ひらがな、カタカナを入力" }))).toBe("ヤマダ");
+  });
+
   it("「全角カタカナ」指定はカタカナ", () => {
     expect(formatKana("ヤマダ", field({ label: "セイ", nearbyText: "（全角カタカナ）" }))).toBe("ヤマダ");
   });

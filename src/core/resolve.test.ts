@@ -460,3 +460,22 @@ describe("resolveFills: 国番号 +81 つきの電話番号", () => {
   });
 });
 
+describe("resolveFills: 入力例に使える文字が並ぶ会員登録フォーム", () => {
+  it("姓・名は漢字、せい・めいはひらがなで入る", () => {
+    loadFixture("script-hints.html");
+    const fields = scanFields(document);
+    const assignments = fields.map(classifyByRules).filter((a): a is Assignment => a !== null);
+    const byId = new Map(fields.map((f) => [f.id, f.htmlId]));
+    const out: Record<string, string> = {};
+    for (const r of resolveFills(fields, assignments, profile)) {
+      out[byId.get(r.fieldId)!] = r.status === "fill" ? r.value : `review:${r.reason}`;
+    }
+    expect(out).toEqual({
+      lastNameRomanji: "山田",
+      firstNameRomanji: "太郎",
+      lastNameHiragana: "やまだ",
+      firstNameHiragana: "たろう",
+    });
+  });
+});
+

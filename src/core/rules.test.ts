@@ -252,13 +252,25 @@ describe("classifyByRules: 行ラベルと name の組み合わせ", () => {
   });
 });
 
+describe("classifyByRules: 入力例に使える文字が並ぶ欄", () => {
+  it("「漢字、ひらがな、カタカナ、英語を入力」は文字の一覧なので、フリガナ欄とみなさない", () => {
+    expect(keyOf({ label: "姓*", htmlId: "lastNameRomanji", placeholder: "漢字、ひらがな、カタカナ、英語を入力" })).toBe("lastName");
+  });
+
+  it("「ひらがなを入力」やラベル「せい」はフリガナ欄", () => {
+    expect(keyOf({ label: "せい*", htmlId: "lastNameHiragana", placeholder: "ひらがなを入力" })).toBe("lastNameKana");
+    expect(keyOf({ label: "めい*", placeholder: "ひらがなを入力" })).toBe("firstNameKana");
+  });
+});
+
 describe("classifyByRules: フィクスチャ全欄で誤判定しない", () => {
   it.each(Object.keys(EXPECTED))("%s: ルールの結果は null か正解のどちらか", (fixture) => {
     loadFixture(fixture);
     const expected = EXPECTED[fixture] ?? {};
     for (const f of scanFields(document)) {
       const result = classifyByRules(f);
-      if (result) expect({ name: f.name, key: result.key }).toEqual({ name: f.name, key: expected[f.name] });
+      const name = f.name || f.htmlId; // name 属性がない欄は id で照合する
+      if (result) expect({ name, key: result.key }).toEqual({ name, key: expected[name] });
     }
   });
 });

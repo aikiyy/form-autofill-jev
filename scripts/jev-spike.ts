@@ -63,12 +63,13 @@ async function main(): Promise<void> {
     console.log(`${fixture}: ${fields.length}欄 / ${Math.round(ms)}ms`);
 
     for (const f of fields) {
-      const want = expected[f.name];
-      if (!want) throw new Error(`${fixture} の ${f.name} に正解が定義されていない`);
+      const key = f.name || f.htmlId; // name 属性がない欄は id で照合する
+      const want = expected[key];
+      if (!want) throw new Error(`${fixture} の ${key} に正解が定義されていない`);
       const got = assignments.find((a) => a.fieldId === f.id);
       rows.push({
         fixture,
-        name: f.name,
+        name: key,
         label: f.label,
         expected: want,
         actual: got?.key ?? "(no answer)",

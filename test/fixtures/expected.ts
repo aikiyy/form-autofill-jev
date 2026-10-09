@@ -83,4 +83,11 @@ export const EXPECTED: Record<string, Record<string, FieldKey>> = {
     "reservation[customer][phone]": "tel",
     "reservation[customer][email]": "email",
   },
+  // name 属性がないので htmlId で照合する（spike・テストは name が空なら htmlId を使う）
+  "script-hints.html": {
+    lastNameRomanji: "lastName",
+    firstNameRomanji: "firstName",
+    lastNameHiragana: "lastNameKana",
+    firstNameHiragana: "firstNameKana",
+  },
 };

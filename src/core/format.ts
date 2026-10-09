@@ -44,10 +44,36 @@ export function applyWidth(value: string, field: FieldDescriptor): string | null
  * 「カタカナ」「フリガナ」の明示を優先し、次に「ふりがな」「ひらがな」やひらがなの placeholder を見る。
  */
 export function formatKana(katakana: string, field: FieldDescriptor): string {
-  const text = `${field.label} ${field.ariaLabel} ${field.nearbyText}`;
+  const text = kanaHintText(field, { placeholder: false });
   if (/カタカナ|カナ|フリガナ/.test(text)) return toKatakana(katakana);
-  if (/ふりがな|ひらがな/.test(text) || /^[ぁ-ゖー\s　・]+$/.test(field.placeholder)) return toHiragana(katakana);
+  const label = stripLabelNotes(field.label);
+  if (
+    /ふりがな|ひらがな/.test(kanaHintText(field, { placeholder: true })) ||
+    (label !== "" && HIRAGANA_ONLY.test(label)) ||
+    HIRAGANA_ONLY.test(field.placeholder)
+  ) {
+    return toHiragana(katakana);
+  }
   return toKatakana(katakana);
+}
+
+const HIRAGANA_ONLY = /^[ぁ-ゖー\s　・]+$/;
+
+/**
+ * フリガナの種類（カナ/ひらがな）の手がかりにする欄の説明文。
+ * 「漢字、ひらがな、カタカナ、英語を入力」のように使える文字を並べた説明はフリガナの指定ではないので除く。
+ */
+export function kanaHintText(field: FieldDescriptor, { placeholder }: { placeholder: boolean }): string {
+  const sources = [field.label, field.ariaLabel, field.nearbyText, ...(placeholder ? [field.placeholder] : [])];
+  return sources.filter((t) => !/漢字/.test(t)).join(" ");
+}
+
+/** ラベルの「*」「必須」「任意」や括弧書きを除く */
+export function stripLabelNotes(label: string): string {
+  return label
+    .replace(/[（(][^）)]*[）)]/g, "")
+    .replace(/必須|任意|[*＊※]/g, "")
+    .replace(/\s+/g, "");
 }
 
 /**

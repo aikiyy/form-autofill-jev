@@ -1,3 +1,4 @@
+import { kanaHintText, stripLabelNotes } from "./format.ts";
 import type { Assignment, FieldDescriptor, FieldKey } from "./types.ts";
 
 /**
@@ -168,7 +169,7 @@ function nameFromText(text: string): FieldKey | null {
   if (last && first) return "fullName"; // 「姓・名」を1欄で入力する
   if (last) return "lastName";
   if (first) return "firstName";
-  if (FULL_NAME_TEXT.test(normalized) || FULL_NAME_KANA_LABEL.test(stripNotes(normalized))) return "fullName";
+  if (FULL_NAME_TEXT.test(normalized) || FULL_NAME_KANA_LABEL.test(stripLabelNotes(normalized))) return "fullName";
   return null;
 }
 
@@ -183,7 +184,9 @@ function nameFromTokens(tokens: ReadonlySet<string>): FieldKey | null {
 
 /** 氏名の欄がフリガナ用かどうか */
 function isKana(field: FieldDescriptor): boolean {
-  if (KANA_TEXT.test(`${field.label} ${field.ariaLabel} ${field.nearbyText} ${field.placeholder}`)) return true;
+  if (KANA_TEXT.test(kanaHintText(field, { placeholder: true }))) return true;
+  // 「せい」「めい」のように、ラベル自体がひらがなの読み
+  if (/^(せい|めい|せいめい)$/.test(stripLabelNotes(field.label))) return true;
   if (field.placeholder && KANA_ONLY.test(field.placeholder)) return true;
   return [...identTokens(field)].some((t) => KANA_TOKENS.has(t));
 }
@@ -224,12 +227,4 @@ function identTokens(field: FieldDescriptor): Set<string> {
     .replace(/([a-zA-Z])(\d)/g, "$1 $2")
     .toLowerCase();
   return new Set(raw.split(/[^a-z0-9]+/).filter(Boolean));
-}
-
-/** 「必須」「※」や括弧書きの注記を除く */
-function stripNotes(text: string): string {
-  return text
-    .replace(/[（(][^）)]*[）)]/g, "")
-    .replace(/必須|任意|[*＊※]/g, "")
-    .replace(/\s+/g, "");
 }
